@@ -10,6 +10,12 @@
     <packaging>pom</packaging>
     <modules>
         <module>rpc-demo</module>
+        <module>rpc-Framework</module>
+        <module>rpc-Framework/rpc-Common</module>
+        <module>rpc-Framework/rpc-Core</module>
+        <module>rpc-demo/rpc-Consumer-demo</module>
+        <module>rpc-demo/rpc-Provider-demo</module>
+        <module>rpc-demo/rpc-api</module>
     </modules>
 
     <properties>
@@ -18,8 +24,11 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <netty.version>4.1.89.Final</netty.version>
         <junit.version>4.13.2</junit.version>
+        <zookeeper.version>3.8.5</zookeeper.version>
+        <commons-lang3.version>3.12.0</commons-lang3.version>
+        <logback-classic.version>1.4.8</logback-classic.version>
+        <fastjson.version>2.0.24</fastjson.version>
     </properties>
-
 
     <dependencyManagement>
         <dependencies>
@@ -28,7 +37,33 @@
                 <artifactId>netty-all</artifactId>
                 <version>${netty.version}</version>
             </dependency>
+            <dependency>
+                <groupId>org.apache.zookeeper</groupId>
+                <artifactId>zookeeper</artifactId>
+                <version>${zookeeper.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>ch.qos.logback</groupId>
+                <artifactId>logback-classic</artifactId>
+                <version>${logback-classic.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.alibaba</groupId>
+                <artifactId>fastjson</artifactId>
+                <version>${fastjson.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.apache.commons</groupId>
+                <artifactId>commons-lang3</artifactId>
+                <version>${commons-lang3.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.projectlombok</groupId>
+                <artifactId>lombok</artifactId>
+                <version>1.18.40</version>
+            </dependency>
         </dependencies>
+
     </dependencyManagement>
 
 </project>
