@@ -5,6 +5,10 @@
     <option name="originalFiles">
       <list>
         <option value="$PROJECT_DIR$/pom.xml" />
+        <option value="$PROJECT_DIR$/rpc-Framework/rpc-Common/pom.xml" />
+        <option value="$PROJECT_DIR$/rpc-Framework/rpc-Core/pom.xml" />
+        <option value="$PROJECT_DIR$/rpc-manager/pom.xml" />
+        <option value="$PROJECT_DIR$/rpc-demo/rpc-Provider-demo/pom.xml" />
       </list>
     </option>
   </component>
