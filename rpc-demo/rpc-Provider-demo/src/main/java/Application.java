@@ -1,5 +1,6 @@
 import com.Liam.ProtocolConfig;
 import com.Liam.RegistryConfig;
+import com.Liam.ServiceConfig;
 import com.Liam.rpcBootstrap;
 
 public class Application {
@@ -17,6 +18,5 @@ public class Application {
                 .registry(new RegistryConfig("zookeeper://127.0.0.1:2181"))
                 .protocol(new ProtocolConfig("jdk"))
                 .publish(service);
-
     }
 }
