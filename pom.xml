@@ -28,6 +28,8 @@
         <commons-lang3.version>3.12.0</commons-lang3.version>
         <logback-classic.version>1.4.8</logback-classic.version>
         <fastjson.version>2.0.24</fastjson.version>
+        <slf4j-api-version>2.0.9</slf4j-api-version>
+        <lombok.version>1.18.40</lombok.version>
     </properties>
 
     <dependencyManagement>
@@ -60,7 +62,12 @@
             <dependency>
                 <groupId>org.projectlombok</groupId>
                 <artifactId>lombok</artifactId>
-                <version>1.18.40</version>
+                <version>${lombok.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.slf4j</groupId>
+                <artifactId>slf4j-api</artifactId>
+                <version>${slf4j-api-version}</version>
             </dependency>
         </dependencies>
 

@@ -1,7 +1,11 @@
 package com.Liam;
 
-public class Application {
+import com.Liam.discovery.RegistryConfig;
+
+public class consumerApplication {
     public static void main(String[] args) {
+        ReferenceConfig<helloRpc> reference = new ReferenceConfig<>();
+        reference.setInterface(helloRpc.class);
 
         //代理做了什么
         //链接注册中心 拉取服务列表 选择一个服务建立连接
@@ -10,7 +14,9 @@ public class Application {
         rpcBootstrap.getInstance()
                 .application("rpc-consumer")
                 .registry(new RegistryConfig("zookeeper://127.0.0.1:2181"))
-                .reference()
-                .reference();
+                .reference(reference);
+
+        helloRpc helloRpc = reference.get();
+        helloRpc.sayHi("hi");
     }
 }

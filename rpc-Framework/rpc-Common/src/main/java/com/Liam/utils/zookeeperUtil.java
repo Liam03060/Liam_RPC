@@ -4,6 +4,7 @@ import com.Liam.Constant;
 import com.Liam.exceptions.ZookeeperException;
 import org.apache.zookeeper.*;
 import java.io.IOException;
+import java.util.List;
 import java.util.concurrent.CountDownLatch;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -91,11 +92,18 @@ public class zookeeperUtil {
     //judge a nodePath exist or not
     public static boolean exists(String nodePath, Watcher watcher, ZooKeeper zooKeeper){
         try {
-            return zooKeeper.exists(nodePath,watcher) == null;
+            return zooKeeper.exists(nodePath,watcher) != null;
         } catch (KeeperException | InterruptedException e) {
             log.error("get a exception when create a node【{}】:", nodePath,e);
             throw new ZookeeperException();
         }
     }
 
+    public static List<String> getChildren(ZooKeeper zooKeeper, String serviceNode, Watcher watcher) {
+        try {
+           return zooKeeper.getChildren(serviceNode, watcher);
+        } catch (KeeperException | InterruptedException e) {
+            throw new RuntimeException(e);
+        }
+    }
 }

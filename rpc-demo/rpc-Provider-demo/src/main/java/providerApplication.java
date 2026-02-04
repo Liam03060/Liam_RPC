@@ -1,14 +1,13 @@
-import com.Liam.ProtocolConfig;
-import com.Liam.RegistryConfig;
-import com.Liam.ServiceConfig;
-import com.Liam.rpcBootstrap;
+import com.Liam.*;
+import com.Liam.discovery.RegistryConfig;
+import com.Liam.impl.helloRpcImpl;
 
-public class Application {
+public class providerApplication {
     public static void main(String[] args) {
         //定义具体服务
-        ServiceConfig<GreetingService> service = new ServiceConfig<>();
-        service.setInterface(GreetingService.class);
-        service.setRef(new GreetingServiceImpl());
+        ServiceConfig<helloRpc> service = new ServiceConfig<>();
+        service.setInterface(helloRpc.class);
+        service.setRef(new helloRpcImpl());
         //封装发布的内容
         //定义注册中心
         //通过启动引导程序，启动服务提供方
@@ -17,6 +16,7 @@ public class Application {
                 .application("rpc-provider")
                 .registry(new RegistryConfig("zookeeper://127.0.0.1:2181"))
                 .protocol(new ProtocolConfig("jdk"))
-                .publish(service);
+                .publish(service)
+                .start();
     }
 }

@@ -1,13 +1,11 @@
 package com.Liam;
-import com.Liam.exceptions.ZookeeperException;
 import com.Liam.utils.ZookeeperNode;
 import com.Liam.utils.zookeeperUtil;
 import org.apache.zookeeper.*;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+
 import java.util.List;
 
-public class Application {
+public class managerApplication {
     public static void main(String[] args) {
             ZooKeeper zookeeper = zookeeperUtil.createZookeeper(Constant.DEF_ZK_CONNECTION, Constant.DEF_TIME);
             //定义节点和数据
