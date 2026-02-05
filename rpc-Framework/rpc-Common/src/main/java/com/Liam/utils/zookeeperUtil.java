@@ -92,7 +92,7 @@ public class zookeeperUtil {
     //judge a nodePath exist or not
     public static boolean exists(String nodePath, Watcher watcher, ZooKeeper zooKeeper){
         try {
-            return zooKeeper.exists(nodePath,watcher) != null;
+            return zooKeeper.exists(nodePath, watcher) != null;
         } catch (KeeperException | InterruptedException e) {
             log.error("get a exception when create a node【{}】:", nodePath,e);
             throw new ZookeeperException();

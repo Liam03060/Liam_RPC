@@ -13,9 +13,7 @@ import org.apache.zookeeper.CreateMode;
 import org.apache.zookeeper.ZooKeeper;
 
 import java.net.InetSocketAddress;
-import java.util.ArrayList;
 import java.util.List;
-import java.util.stream.Collectors;
 
 /**
  * @author: Liam
@@ -35,7 +33,7 @@ public class ZookeeperRegistry extends abstractRegistry {
         List<InetSocketAddress> inetSocketAddresses = children.stream().map(ipString -> {
             String[] ipAndPort = ipString.split(":");
             String ip = ipAndPort[0];
-            int port = Integer.valueOf(ipAndPort[1]);
+            int port = Integer.parseInt(ipAndPort[1]);
             return new InetSocketAddress(ip, port);
         }).toList();
 

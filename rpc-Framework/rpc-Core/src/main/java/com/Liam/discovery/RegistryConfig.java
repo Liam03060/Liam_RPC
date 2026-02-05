@@ -27,7 +27,7 @@ public class RegistryConfig {
     private String getRegistryType(String connectString, boolean ifType){
         String[] typeHost = connectString.split("://");
         if (typeHost.length != 2) {
-            throw new RuntimeException("non-legal url");
+            throw new RuntimeException("It's a nonlegal url");
         }
         if (ifType){
             return typeHost[0];

@@ -4,13 +4,17 @@ import com.Liam.discovery.Registry;
 import com.Liam.discovery.RegistryConfig;
 import com.Liam.discovery.impl.ZookeeperRegistry;
 
+import java.net.InetSocketAddress;
+import java.nio.charset.Charset;
+import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
 import io.netty.bootstrap.ServerBootstrap;
-import io.netty.channel.ChannelFuture;
-import io.netty.channel.ChannelInitializer;
+import io.netty.buffer.ByteBuf;
+import io.netty.buffer.Unpooled;
+import io.netty.channel.*;
 import io.netty.channel.nio.NioEventLoopGroup;
 import io.netty.channel.socket.SocketChannel;
 import io.netty.channel.socket.nio.NioServerSocketChannel;
@@ -28,6 +32,9 @@ public class rpcBootstrap {
     private ProtocolConfig protocolConfig;
     private int port = 8088;
     private Registry registry = new ZookeeperRegistry();
+
+    //使用类做key 看是否重写了equal和toString
+    public static final Map<InetSocketAddress, Channel> CHANNEL_CACHE = new HashMap<>();
 
     //维护已经发布且暴漏的服务列表 key -> interface 权限命名 value -> serviceConfig
     private final static Map<String, ServiceConfig<?>> SERVICE_LIST = new HashMap<>();
@@ -65,7 +72,6 @@ public class rpcBootstrap {
         SERVICE_LIST.put(service.getInterface().getName(), service);
         //1. 服务调用方 通过接口 方法名 具体方法参数 列表发起调用 提供方怎么知道使用哪一个实现
         //new springbean factory.getclass() 自己维护映射关系
-
         return this;
     }
 
@@ -92,7 +98,14 @@ public class rpcBootstrap {
                     .childHandler(new ChannelInitializer<SocketChannel>() {
                         @Override
                         protected void initChannel(SocketChannel socketChannel) throws Exception {
-                            socketChannel.pipeline().addLast(null);
+                            socketChannel.pipeline().addLast(new SimpleChannelInboundHandler<>() {
+                                @Override
+                                protected void channelRead0(ChannelHandlerContext channelHandlerContext, Object msg) throws Exception {
+                                    ByteBuf byteBuf = (ByteBuf) msg;
+                                    log.info("msg -> {}", byteBuf.toString(Charset.defaultCharset()));
+                                    channelHandlerContext.channel().writeAndFlush(Unpooled.copiedBuffer("rpc-hello".getBytes(StandardCharsets.UTF_8)));
+                                }
+                            });
                         }
                     });
             //bind a port
@@ -117,7 +130,4 @@ public class rpcBootstrap {
     public void reference(ReferenceConfig<?> reference) {
         reference.setRegistry(registry);
     }
-
-
-
 }
