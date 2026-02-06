@@ -1,8 +1,12 @@
 package com.Liam;
 
 import com.Liam.discovery.RegistryConfig;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class consumerApplication {
+    private static final Logger log = LoggerFactory.getLogger(consumerApplication.class);
+
     public static void main(String[] args) {
         ReferenceConfig<helloRpc> reference = new ReferenceConfig<>();
         reference.setInterface(helloRpc.class);
@@ -17,6 +21,7 @@ public class consumerApplication {
                 .reference(reference);
 
         helloRpc helloRpc = reference.get();
-        helloRpc.sayHi("hi");
+        String sayHi = helloRpc.sayHi("hi");
+        log.info("sayHi -->{}",sayHi);
     }
 }

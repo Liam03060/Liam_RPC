@@ -10,6 +10,8 @@ import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
 
 import io.netty.bootstrap.ServerBootstrap;
 import io.netty.buffer.ByteBuf;
@@ -38,6 +40,10 @@ public class rpcBootstrap {
 
     //维护已经发布且暴漏的服务列表 key -> interface 权限命名 value -> serviceConfig
     private final static Map<String, ServiceConfig<?>> SERVICE_LIST = new HashMap<>();
+
+    //定义全局被挂起的completableFuture
+    public static Map<Long, CompletableFuture<Object>> PENDING_REQUEST = new ConcurrentHashMap<>(128);
+
 
     private rpcBootstrap(){
 
