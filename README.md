@@ -13,3 +13,11 @@ rpcRequest 请求包括了一些信息：请求ID（Long）
 10. compressType 1 byte
 11. requestType 1 byte
 12. requestId 8 bytes
+
+2. 服务接收方
+3. 通过netty 接收报文 pipeline生效 报文出栈
+4. 第一个处理器 in/out log
+5. 第二个处理器 解码器in 反序列化 msg >rpcRequest
+
+3. 执行方法调用 得到结果
+

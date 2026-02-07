@@ -18,6 +18,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
+import com.Liam.rpcEnum.requestType;
 
 /**
  * @author: Liam
@@ -71,7 +72,7 @@ public class consumerInvocationHandler implements InvocationHandler {
         RpcRequest rpcRequest = RpcRequest.builder()
                 .requestId(1L)
                 .compressType((byte) 1)
-                .requestType((byte) 1)
+                .requestType(requestType.REQUEST.getId())
                 .serialiseType((byte) 1)
                 .requestPayload(requestPayload)
                 .build();

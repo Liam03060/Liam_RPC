@@ -1,7 +1,7 @@
 package com.Liam.channelHandler;
 
 import com.Liam.channelHandler.handler.MySimpleChannelInboundHandler;
-import com.Liam.proxy.handler.RpcMessageEncoder;
+import com.Liam.channelHandler.handler.RpcMessageEncoder;
 import io.netty.channel.ChannelInitializer;
 import io.netty.channel.socket.SocketChannel;
 import io.netty.handler.logging.LogLevel;

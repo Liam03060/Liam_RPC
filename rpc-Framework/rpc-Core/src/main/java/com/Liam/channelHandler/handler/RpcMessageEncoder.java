@@ -1,5 +1,6 @@
-package com.Liam.proxy.handler;
+package com.Liam.channelHandler.handler;
 
+import com.Liam.rpcEnum.requestType;
 import com.Liam.transport.message.RequestPayload;
 import com.Liam.transport.message.RpcRequest;
 import io.netty.buffer.ByteBuf;
@@ -22,21 +23,34 @@ public class RpcMessageEncoder extends MessageToByteEncoder<RpcRequest> {
     @Override
     protected void encode(ChannelHandlerContext channelHandlerContext, RpcRequest rpcRequest, ByteBuf byteBuf) throws Exception {
         byte[] body = getbodyBytes(rpcRequest.getRequestPayload());
-        int length = body.length;
+
         byteBuf.writeBytes(MessageConstant.MAGIC)
                 .writeByte(MessageConstant.VERSION)
                 .writeShort(MessageConstant.HEADER_LEN)
                 //报文总长度
-                .writerIndex(byteBuf.writerIndex() + 4)
+                .writerIndex(byteBuf.writerIndex() + MessageConstant.HEAD_FIELD_LENGTH)
                 .writeByte(rpcRequest.getCompressType())
                 .writeByte(rpcRequest.getRequestType())
                 .writeByte(rpcRequest.getSerialiseType())
-                .writeLong(rpcRequest.getRequestId())
+                .writeLong(rpcRequest.getRequestId());
                 //把body写入请求体
-                .writeBytes(body);
+        //如果是心跳请求 就不处理请求体
+        if (rpcRequest.getRequestType() == requestType.HEART_BEAT.getId()){
+           //独立处理总长度
+            int index = byteBuf.writerIndex();
+            byteBuf.writerIndex(MessageConstant.MAGIC.length + MessageConstant.VERSION + MessageConstant.HEAD_FIELD_LENGTH);
+
+            byteBuf.writerIndex(MessageConstant.HEADER_LEN);
+
+            byteBuf.writerIndex(index);
+            return;
+        }
+
+        //写入请求体
+        byteBuf.writeBytes(body);
         int index = byteBuf.writerIndex();
 
-        byteBuf.writerIndex(7);
+        byteBuf.writerIndex(MessageConstant.MAGIC.length + MessageConstant.VERSION + MessageConstant.HEAD_FIELD_LENGTH);
 
                 byteBuf.writerIndex(MessageConstant.HEADER_LEN + body.length);
 

@@ -21,6 +21,7 @@ public class consumerApplication {
                 .reference(reference);
 
         helloRpc helloRpc = reference.get();
+
         String sayHi = helloRpc.sayHi("hi");
         log.info("sayHi -->{}",sayHi);
     }

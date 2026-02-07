@@ -1,25 +1,24 @@
 package com.Liam;
 
+import com.Liam.channelHandler.handler.MethodCallHandler;
 import com.Liam.discovery.Registry;
 import com.Liam.discovery.RegistryConfig;
 import com.Liam.discovery.impl.ZookeeperRegistry;
 
 import java.net.InetSocketAddress;
-import java.nio.charset.Charset;
-import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 
+import com.Liam.channelHandler.handler.RpcMessageDecoder;
 import io.netty.bootstrap.ServerBootstrap;
-import io.netty.buffer.ByteBuf;
-import io.netty.buffer.Unpooled;
 import io.netty.channel.*;
 import io.netty.channel.nio.NioEventLoopGroup;
 import io.netty.channel.socket.SocketChannel;
 import io.netty.channel.socket.nio.NioServerSocketChannel;
+import io.netty.handler.logging.LoggingHandler;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
@@ -39,7 +38,7 @@ public class rpcBootstrap {
     public static final Map<InetSocketAddress, Channel> CHANNEL_CACHE = new HashMap<>();
 
     //维护已经发布且暴漏的服务列表 key -> interface 权限命名 value -> serviceConfig
-    private final static Map<String, ServiceConfig<?>> SERVICE_LIST = new HashMap<>();
+    public final static Map<String, ServiceConfig<?>> SERVICE_LIST = new HashMap<>();
 
     //定义全局被挂起的completableFuture
     public static Map<Long, CompletableFuture<Object>> PENDING_REQUEST = new ConcurrentHashMap<>(128);
@@ -104,16 +103,11 @@ public class rpcBootstrap {
                     .childHandler(new ChannelInitializer<SocketChannel>() {
                         @Override
                         protected void initChannel(SocketChannel socketChannel) throws Exception {
-                            socketChannel.pipeline().addLast(new SimpleChannelInboundHandler<>() {
-                                @Override
-                                protected void channelRead0(ChannelHandlerContext channelHandlerContext, Object msg) throws Exception {
-                                    ByteBuf byteBuf = (ByteBuf) msg;
-                                    log.info("msg -> {}", byteBuf.toString(Charset.defaultCharset()));
-                                    channelHandlerContext.channel().writeAndFlush(Unpooled.copiedBuffer("rpc-hello".getBytes(StandardCharsets.UTF_8)));
-                                }
-                            });
+                            socketChannel.pipeline().addLast(new LoggingHandler())
+                                    .addLast(new RpcMessageDecoder())
+                                    .addLast(new MethodCallHandler());
                         }
-                    });
+                        });
             //bind a port
             ChannelFuture future = serverBootstrap.bind(port).sync();
 

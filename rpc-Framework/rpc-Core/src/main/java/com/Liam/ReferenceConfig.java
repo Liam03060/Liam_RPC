@@ -2,20 +2,11 @@ package com.Liam;
 
 import com.Liam.discovery.Registry;
 import com.Liam.discovery.RegistryConfig;
-import com.Liam.exceptions.NetworkException;
 import com.Liam.proxy.handler.consumerInvocationHandler;
-import io.netty.buffer.Unpooled;
-import io.netty.channel.Channel;
-import io.netty.channel.ChannelFutureListener;
 import lombok.extern.slf4j.Slf4j;
 
 import java.lang.reflect.InvocationHandler;
-import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
-import java.net.InetSocketAddress;
-import java.nio.charset.StandardCharsets;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.TimeUnit;
 
 /**
  * @author: Liam

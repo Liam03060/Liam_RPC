@@ -17,5 +17,11 @@ public class MessageConstant {
     //总长度还不清楚 因为不知道body长度
     public final static short FULL_LEN = 2;
 
+    public final static int MAX_FrameLength = 1024 * 1024;
 
+    public static final int VERSION_LENGTH = 1;
+
+    public static final int HEADER_LEN_LEN = 2;
+
+    public static final int HEAD_FIELD_LENGTH = 4;
 }
