@@ -42,6 +42,8 @@ public class ReferenceConfig<T>{
         // 1. classLoader 加载代理类 2. 接口数组 代理实现哪些接口 invocationHandler 方法拦截逻辑
         Object helloProxy = Proxy.newProxyInstance(classLoader, classes, invocationHandler);
 
+        log.info("已经获得 helloProxy 对象 ", helloProxy);
+
         return (T) helloProxy;
     }
     public Class<T> getInterface() {

@@ -1,11 +1,10 @@
 package com.Liam;
 
 import com.Liam.discovery.RegistryConfig;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 
+@Slf4j
 public class consumerApplication {
-    private static final Logger log = LoggerFactory.getLogger(consumerApplication.class);
 
     public static void main(String[] args) {
         ReferenceConfig<helloRpc> reference = new ReferenceConfig<>();
@@ -23,6 +22,6 @@ public class consumerApplication {
         helloRpc helloRpc = reference.get();
 
         String sayHi = helloRpc.sayHi("hi");
-        log.info("sayHi -->{}",sayHi);
+        log.info("sayHi -->{}", sayHi);
     }
 }

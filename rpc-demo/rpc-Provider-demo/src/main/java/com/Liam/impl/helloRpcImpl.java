@@ -6,6 +6,6 @@ public class helloRpcImpl implements helloRpc {
 
     @Override
     public String sayHi(String msg) {
-        return "Consumer:" + msg;
+        return "服务调用者:" + msg;
     }
 }

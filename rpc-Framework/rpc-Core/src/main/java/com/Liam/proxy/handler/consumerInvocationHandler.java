@@ -23,8 +23,8 @@ import com.Liam.rpcEnum.requestType;
 /**
  * @author: Liam
  * @date: 2026-02-06 13:13
- * @desc:封装客户端通讯的基本逻辑 远程调用的过程封装在invoke方法中
- * 发现可用服务 建立连接 发送请求 得到结果
+ * @desc: 客户端调用接口 → 代理 invoke → 服务发现 → 获取/建立 Netty channel
+ * → 封装 RpcRequest → 异步发送 → CompletableFuture 等待 → 返回结果
  */
 @Slf4j
 public class consumerInvocationHandler implements InvocationHandler {
@@ -42,15 +42,13 @@ public class consumerInvocationHandler implements InvocationHandler {
 
     @Override
     public Object invoke(Object proxy, Method method, Object[] args) throws Throwable {
-            //调用sayhi方法 会走进这个代码段中
-            //我们已经知道method args
+            //调用 sayhi方法 会走进这个代码段中 我们已经知道method args
             System.out.println("hello proxy");
 
-            //1. 发现服务 从注册中心寻找一个可用的服务
-            //传入一个服务的名字 返回ip 端口
+            //1. 发现服务 从注册中心寻找一个可用的服务 传入一个服务的名字 返回ip 端口
             InetSocketAddress address = registry.lookup(interfaceRef.getName());
             if (log.isDebugEnabled()){
-                log.debug("service provider find 【{}】service available ip【{}】", interfaceRef.getName(), address.getAddress());
+                log.debug("发现服务：【{}】ip 端口为：【{}】", interfaceRef.getName(), address.getAddress());
             }
 
             //2.尝试从缓存中获取一个通道 使用netty链接服务器 发送调用的服务的名字 方法名字 参数列表 得到结果
@@ -59,7 +57,7 @@ public class consumerInvocationHandler implements InvocationHandler {
                 log.debug("get address and channel connected with [{}]", address);
             }
 
-            //todo 3. 封装报文
+            //3. 封装报文
         RequestPayload requestPayload = RequestPayload.builder()
                 .interfaceName(interfaceRef.getName())
                 .methodName(method.getName())
@@ -68,17 +66,20 @@ public class consumerInvocationHandler implements InvocationHandler {
                 .returnType(method.getReturnType())
                 .build();
 
+            log.info("封装了payload: " , requestPayload);
+            System.out.println("requestPayload为 : "+requestPayload);
 
         RpcRequest rpcRequest = RpcRequest.builder()
                 .requestId(1L)
                 .compressType((byte) 1)
-                .requestType(requestType.REQUEST.getId())
+                .requestType(requestType.NORMAL_REQUEST.getId())
                 .serialiseType((byte) 1)
                 .requestPayload(requestPayload)
                 .build();
 
-        //todo 4. 写出报文
-            //异步策略
+        System.out.println("封装完毕并获取到了request: "+ rpcRequest);
+
+            //4. 异步策略 写出报文
             CompletableFuture<Object> completableFuture = new CompletableFuture<>();
             //将CompletableFuture暴漏出去
             rpcBootstrap.PENDING_REQUEST.put(1L, completableFuture);
@@ -89,27 +90,29 @@ public class consumerInvocationHandler implements InvocationHandler {
                     completableFuture.completeExceptionally(promise.cause());
                 }
             });
-            //Object object = completableFuture.get(3, TimeUnit.SECONDS);
             //如果没有地方放completableFuture会阻塞 等待complete方法的执行
             //在netty中pipeline中调用 complete
-            //5. 获得响应的结果
-            return completableFuture.get(3,TimeUnit.SECONDS);
+            //5. 获得响应的结果 异步实现 + 同步接口 wait response for server
+
+            return completableFuture.get(10, TimeUnit.SECONDS);
+
         }
 
     private Channel getAvailableChannel(InetSocketAddress address) {
         Channel channel = rpcBootstrap.CHANNEL_CACHE.get(address);
-
         //Get a channel
         if (channel == null){
             //await方法 会阻塞等待连接成功再返回 提供了异步处理逻辑
-            //channel = nettyBootStrapInitializer.getBootstrap().connect(address).await().channel();
             CompletableFuture<Channel> completableFuture = new CompletableFuture();
 
-            nettyBootStrapInitializer.getBootstrap().connect(address).addListener((ChannelFutureListener) promise->{
+            nettyBootStrapInitializer.getBootstrap()
+                    //异步连接server
+                    .connect(address)
+                    .addListener((ChannelFutureListener) promise->{
                 if (promise.isDone()){
                     //异步的 已经完成
                     if(log.isDebugEnabled()){
-                        log.debug("Connected with 【{}】successfully", address);
+                        log.debug("Consumer与服务器【{}】连接成功", address);
                     }
                     completableFuture.complete(promise.channel());
                 }else if (!promise.isSuccess()){
@@ -124,7 +127,6 @@ public class consumerInvocationHandler implements InvocationHandler {
                 log.error("Occur an exception when getting a channel.",e);
                 throw new DiscoveryException(e);
             }
-
             //缓存channel
             rpcBootstrap.CHANNEL_CACHE.put(address, channel);
         }
@@ -132,7 +134,6 @@ public class consumerInvocationHandler implements InvocationHandler {
         if (channel == null){
             throw new NetworkException("Occur an exception when get a channel.");
         }
-
         return channel;
     }
 }

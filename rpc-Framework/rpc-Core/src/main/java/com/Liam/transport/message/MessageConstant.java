@@ -8,20 +8,23 @@ import java.nio.charset.StandardCharsets;
  * @desc:
  */
 public class MessageConstant {
-    public static final byte[] MAGIC = "Liam".getBytes(StandardCharsets.UTF_8);
 
-    public static final byte VERSION = 1;
+    public final static byte[] MAGIC = "Liam".getBytes();
+    public final static byte VERSION = 1;
 
-    public final static short HEADER_LEN = (byte)(MAGIC.length+1+2+4+1+1+8);
+    // 头部信息的长度
+    public final static short HEADER_LENGTH = (byte)(MAGIC.length + 1 + 2 + 4 + 1 + 1 + 1 + 8);
+    // 头部信息长度占用的字节数
+    public static final int HEADER_FIELD_LENGTH = 2;
 
-    //总长度还不清楚 因为不知道body长度
-    public final static short FULL_LEN = 2;
-
-    public final static int MAX_FrameLength = 1024 * 1024;
+    public final static int MAX_FRAME_LENGTH = 10 *  1024 * 1024;
 
     public static final int VERSION_LENGTH = 1;
 
-    public static final int HEADER_LEN_LEN = 2;
+    // 总长度占用的字节数
+    public static final int FULL_FIELD_LENGTH = 4;
 
-    public static final int HEAD_FIELD_LENGTH = 4;
+
+
 }
+

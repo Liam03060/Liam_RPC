@@ -1,6 +1,7 @@
 package com.Liam;
 
 import com.Liam.channelHandler.handler.MethodCallHandler;
+import com.Liam.channelHandler.handler.RpcResponseMessageEncoder;
 import com.Liam.discovery.Registry;
 import com.Liam.discovery.RegistryConfig;
 import com.Liam.discovery.impl.ZookeeperRegistry;
@@ -12,7 +13,7 @@ import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 
-import com.Liam.channelHandler.handler.RpcMessageDecoder;
+import com.Liam.channelHandler.handler.RpcRequestMessageDecoder;
 import io.netty.bootstrap.ServerBootstrap;
 import io.netty.channel.*;
 import io.netty.channel.nio.NioEventLoopGroup;
@@ -35,6 +36,7 @@ public class rpcBootstrap {
     private Registry registry = new ZookeeperRegistry();
 
     //使用类做key 看是否重写了equal和toString
+    // InetSocketAddress encapsulate the IP port and address
     public static final Map<InetSocketAddress, Channel> CHANNEL_CACHE = new HashMap<>();
 
     //维护已经发布且暴漏的服务列表 key -> interface 权限命名 value -> serviceConfig
@@ -43,10 +45,7 @@ public class rpcBootstrap {
     //定义全局被挂起的completableFuture
     public static Map<Long, CompletableFuture<Object>> PENDING_REQUEST = new ConcurrentHashMap<>(128);
 
-
-    private rpcBootstrap(){
-
-    }
+    private rpcBootstrap(){}
 
     public static rpcBootstrap getInstance() {
         return rpcBootstrap;
@@ -69,14 +68,17 @@ public class rpcBootstrap {
         this.protocolConfig = protocolConfig;
         return this;
     }
-    //封装的需要发布的服务
-    //将接口 实现注册到服务中心
+
+    //封装需要发布的服务
+    //将接口实现注册到服务中心
     public rpcBootstrap publish(ServiceConfig<?> service) {
         registry.register(service);
-
+        // put the exposed services in service list
         SERVICE_LIST.put(service.getInterface().getName(), service);
         //1. 服务调用方 通过接口 方法名 具体方法参数 列表发起调用 提供方怎么知道使用哪一个实现
-        //new springbean factory.getclass() 自己维护映射关系
+        //new springBean factory.getclass() 自己维护映射关系
+        log.info("服务[{}] 已经发布：", service.getInterface());
+
         return this;
     }
 
@@ -103,11 +105,15 @@ public class rpcBootstrap {
                     .childHandler(new ChannelInitializer<SocketChannel>() {
                         @Override
                         protected void initChannel(SocketChannel socketChannel) throws Exception {
-                            socketChannel.pipeline().addLast(new LoggingHandler())
-                                    .addLast(new RpcMessageDecoder())
-                                    .addLast(new MethodCallHandler());
+                            socketChannel.pipeline()
+                                    //record the IO events and operation log
+                                    .addLast(new LoggingHandler())
+                                    .addLast(new RpcRequestMessageDecoder())
+                                    .addLast(new MethodCallHandler())
+                                    .addLast(new RpcResponseMessageEncoder());
                         }
-                        });
+                    });
+
             //bind a port
             ChannelFuture future = serverBootstrap.bind(port).sync();
 
@@ -121,9 +127,7 @@ public class rpcBootstrap {
             bosses.shutdownGracefully();
             workers.shutdownGracefully();
         }
-
     }
-
     //服务调用方的相关api
     //拿到相关配置项-注册中心
     //配置reference 调用get方法时 方便生成代理对象

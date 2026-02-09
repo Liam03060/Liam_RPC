@@ -25,9 +25,7 @@ public class nettyBootStrapInitializer {
                 .handler(new MyConsumerInitializer());
     }
 
-    private nettyBootStrapInitializer(){
-
-    }
+    private nettyBootStrapInitializer(){}
 
     public static Bootstrap getBootstrap() {
         return bootstrap;

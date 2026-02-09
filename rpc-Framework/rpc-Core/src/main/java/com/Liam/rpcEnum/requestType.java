@@ -7,7 +7,7 @@ package com.Liam.rpcEnum;
  */
 public enum requestType {
 
-    REQUEST((byte)1, "normal request"),
+    NORMAL_REQUEST((byte)1, "normal request"),
     HEART_BEAT((byte)2, "heartbeat request");
 
     private byte id;

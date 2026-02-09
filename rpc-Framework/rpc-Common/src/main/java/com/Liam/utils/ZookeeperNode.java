@@ -13,6 +13,8 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 public class ZookeeperNode {
+
     private String nodePath;
     private byte[] data;
+
 }

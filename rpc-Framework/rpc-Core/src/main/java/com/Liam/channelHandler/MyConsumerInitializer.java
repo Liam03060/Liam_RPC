@@ -1,7 +1,6 @@
 package com.Liam.channelHandler;
 
-import com.Liam.channelHandler.handler.MySimpleChannelInboundHandler;
-import com.Liam.channelHandler.handler.RpcMessageEncoder;
+import com.Liam.channelHandler.handler.*;
 import io.netty.channel.ChannelInitializer;
 import io.netty.channel.socket.SocketChannel;
 import io.netty.handler.logging.LogLevel;
@@ -20,7 +19,10 @@ public class MyConsumerInitializer extends ChannelInitializer<SocketChannel> {
                 //netty日志处理器
                 .addLast(new LoggingHandler(LogLevel.DEBUG))
                 //消息编码器
-                .addLast(new RpcMessageEncoder())
+                .addLast(new RpcRequestMessageEncoder())
+                //入栈消息解码器
+                .addLast(new RpcResponseMessageDecoder())
+                //处理结果
                 .addLast(new MySimpleChannelInboundHandler());
     }
 }

@@ -3,11 +3,12 @@ package com.Liam;
 /**
  * @author: Liam
  * @date: 2026-02-03 21:23
- * @desc:
+ * @desc: To show which interface exposed, implementation class for interface, give a specific id
  */
 public class ServiceConfig<T> {
     private Class<?> interfaceProvider;
     private Object ref;
+    //same interface or group may do the different service
     private String group = "default";
 
     public Class<?> getInterface() {
@@ -33,4 +34,5 @@ public class ServiceConfig<T> {
     public String getGroup() {
         return group;
     }
+
 }

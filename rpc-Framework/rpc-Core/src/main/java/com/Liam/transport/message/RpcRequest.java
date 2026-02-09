@@ -8,7 +8,7 @@ import lombok.NoArgsConstructor;
 /**
  * @author: Liam
  * @date: 2026-02-06 14:01
- * @desc:服务调用方 发送的请求内容
+ * @desc: 服务调用方 发送的请求内容
  */
 @Data
 @AllArgsConstructor

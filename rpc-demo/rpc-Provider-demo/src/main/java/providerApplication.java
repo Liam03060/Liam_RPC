@@ -14,6 +14,7 @@ public class providerApplication {
         //配置--应用名称--注册中心
         rpcBootstrap.getInstance()
                 .application("rpc-provider")
+                //judge the server type and create correspondent server
                 .registry(new RegistryConfig("zookeeper://127.0.0.1:2181"))
                 .protocol(new ProtocolConfig("jdk"))
                 .publish(service)

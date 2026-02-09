@@ -3,7 +3,7 @@ package com.Liam;
 /**
  * @author: Liam
  * @date: 2026-02-02 20:42
- * @desc:
+ * @desc: Basic config constant for zookeeper
  */
 public class Constant {
 

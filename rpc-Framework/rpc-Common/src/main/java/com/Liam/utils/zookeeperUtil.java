@@ -2,6 +2,7 @@ package com.Liam.utils;
 
 import com.Liam.Constant;
 import com.Liam.exceptions.ZookeeperException;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.zookeeper.*;
 import java.io.IOException;
 import java.util.List;
@@ -15,9 +16,8 @@ import org.slf4j.LoggerFactory;
  * @date: 2026-02-03 20:04
  * @desc:
  */
+@Slf4j
 public class zookeeperUtil {
-
-    private static final Logger log = LoggerFactory.getLogger(zookeeperUtil.class);
 
     /**
      * 推荐使用：默认配置
@@ -34,7 +34,6 @@ public class zookeeperUtil {
      */
     public static ZooKeeper createZookeeper(String connectString, int timeout) {
         CountDownLatch connectedLatch = new CountDownLatch(1);
-
         try {
             ZooKeeper zooKeeper = new ZooKeeper(connectString, timeout, event -> {
                 if (event.getState() == Watcher.Event.KeeperState.SyncConnected) {
