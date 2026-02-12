@@ -1,5 +1,7 @@
 package com.Liam.proxy.handler;
 
+import com.Liam.compress.compressorFactory;
+import com.Liam.serialize.serializerFactory;
 import com.Liam.discovery.Registry;
 import com.Liam.exceptions.DiscoveryException;
 import com.Liam.exceptions.NetworkException;
@@ -70,10 +72,10 @@ public class consumerInvocationHandler implements InvocationHandler {
             System.out.println("requestPayload为 : "+requestPayload);
 
         RpcRequest rpcRequest = RpcRequest.builder()
-                .requestId(1L)
-                .compressType((byte) 1)
+                .requestId(rpcBootstrap.idGenerator.getId())
+                .compressType(compressorFactory.getCompressorByType(rpcBootstrap.COMPRESS_TYPE).getCode())
                 .requestType(requestType.NORMAL_REQUEST.getId())
-                .serialiseType((byte) 1)
+                .serialiseType(serializerFactory.getSerialise(rpcBootstrap.SERIALIZE_TYPE).getCode())
                 .requestPayload(requestPayload)
                 .build();
 

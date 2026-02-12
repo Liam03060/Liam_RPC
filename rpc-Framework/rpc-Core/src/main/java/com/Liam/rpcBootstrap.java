@@ -35,6 +35,12 @@ public class rpcBootstrap {
     private int port = 8088;
     private Registry registry = new ZookeeperRegistry();
 
+    public static final IdGenerator idGenerator = new IdGenerator(1, 1);
+
+    public static String SERIALIZE_TYPE;
+
+    public static String COMPRESS_TYPE;
+
     //使用类做key 看是否重写了equal和toString
     // InetSocketAddress encapsulate the IP port and address
     public static final Map<InetSocketAddress, Channel> CHANNEL_CACHE = new HashMap<>();
@@ -128,10 +134,29 @@ public class rpcBootstrap {
             workers.shutdownGracefully();
         }
     }
+
+    public rpcBootstrap serialise(String serialiseType){
+        SERIALIZE_TYPE = serialiseType;
+        if (log.isDebugEnabled()){
+            log.debug("配置了序列化方式为："+serialiseType);
+        }
+        return rpcBootstrap;
+    }
+
+    public rpcBootstrap compress(String compressType){
+        COMPRESS_TYPE = compressType;
+        if (log.isDebugEnabled()){
+            log.debug("配置了压缩方式为："+compressType);
+        }
+        return rpcBootstrap;
+    }
+
     //服务调用方的相关api
     //拿到相关配置项-注册中心
     //配置reference 调用get方法时 方便生成代理对象
-    public void reference(ReferenceConfig<?> reference) {
+    public rpcBootstrap reference(ReferenceConfig<?> reference) {
         reference.setRegistry(registry);
+        return this;
     }
+
 }

@@ -4,7 +4,6 @@ import com.Liam.Constant;
 import com.Liam.ServiceConfig;
 import com.Liam.discovery.abstractRegistry;
 import com.Liam.exceptions.DiscoveryException;
-import com.Liam.exceptions.NetworkException;
 import com.Liam.utils.NetUtils;
 import com.Liam.utils.ZookeeperNode;
 import com.Liam.utils.zookeeperUtil;

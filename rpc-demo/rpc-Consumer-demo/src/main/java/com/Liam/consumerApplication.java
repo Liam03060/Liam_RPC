@@ -17,6 +17,8 @@ public class consumerApplication {
         rpcBootstrap.getInstance()
                 .application("rpc-consumer")
                 .registry(new RegistryConfig("zookeeper://127.0.0.1:2181"))
+                .serialise("hessian")
+                .compress("gzip")
                 .reference(reference);
 
         helloRpc helloRpc = reference.get();

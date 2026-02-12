@@ -1,6 +1,9 @@
 package com.Liam.channelHandler.handler;
 
-import com.Liam.rpcEnum.requestType;
+import com.Liam.compress.Compressor;
+import com.Liam.compress.compressorFactory;
+import com.Liam.serialize.Serializer;
+import com.Liam.serialize.serializerFactory;
 import com.Liam.transport.message.MessageConstant;
 import com.Liam.transport.message.RequestPayload;
 import com.Liam.transport.message.RpcRequest;
@@ -9,9 +12,7 @@ import io.netty.channel.ChannelHandlerContext;
 import io.netty.handler.codec.LengthFieldBasedFrameDecoder;
 import lombok.extern.slf4j.Slf4j;
 
-import java.io.ByteArrayInputStream;
-import java.io.IOException;
-import java.io.ObjectInputStream;
+import java.util.Arrays;
 
 /**
  * @author: Liam
@@ -70,22 +71,27 @@ public class RpcRequestMessageDecoder extends LengthFieldBasedFrameDecoder {
         rpcRequest.setCompressType(compressType);
         rpcRequest.setRequestId(requestId);
 
-//        if (requestTypeId == requestType.HEART_BEAT.getId()) {
-//            log.info("Heartbeat request received, requestId={}", requestId);
-//            return rpcRequest;
-//        }
-
         int payloadLength = fullLength - headLength;
         if (payloadLength > 0) {
             byte[] payloadBytes = new byte[payloadLength];
             byteBuf.readBytes(payloadBytes);
 
-            try (ObjectInputStream ois = new ObjectInputStream(new ByteArrayInputStream(payloadBytes))) {
-                RequestPayload payload = (RequestPayload) ois.readObject();
-                rpcRequest.setRequestPayload(payload);
-            } catch (Exception e) {
-                log.error("Failed to deserialize request [{}]", requestId, e);
+            //先解压缩
+            Compressor compressor = compressorFactory.getCompressorByCode(compressType).getCompressor();
+            payloadBytes = compressor.deCompress(payloadBytes);
+
+            if (log.isDebugEnabled()){
+                log.debug("Provider 解压缩成功 结果为：" + Arrays.toString(payloadBytes));
             }
+
+            //反序列化
+            Serializer serializer = serializerFactory.getSerialise(serialiseType).getSerializer();
+            RequestPayload deserialize = serializer.deserialize(payloadBytes, RequestPayload.class);
+
+            if (log.isDebugEnabled()){
+                log.debug("Provider 反序列化成功 结果为：" + deserialize);
+            }
+            rpcRequest.setRequestPayload(deserialize);
         }
 
         log.info("Decode success, rpcRequest = {}", rpcRequest);

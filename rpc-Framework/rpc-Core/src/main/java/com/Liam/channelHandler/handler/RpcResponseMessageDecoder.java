@@ -1,5 +1,9 @@
 package com.Liam.channelHandler.handler;
 
+import com.Liam.compress.Compressor;
+import com.Liam.compress.compressorFactory;
+import com.Liam.serialize.Serializer;
+import com.Liam.serialize.serializerFactory;
 import com.Liam.transport.message.MessageConstant;
 import com.Liam.transport.message.RpcResponse;
 import io.netty.buffer.ByteBuf;
@@ -7,9 +11,7 @@ import io.netty.channel.ChannelHandlerContext;
 import io.netty.handler.codec.LengthFieldBasedFrameDecoder;
 import lombok.extern.slf4j.Slf4j;
 
-import java.io.ByteArrayInputStream;
-import java.io.IOException;
-import java.io.ObjectInputStream;
+import java.util.Arrays;
 
 @Slf4j
 public class RpcResponseMessageDecoder extends LengthFieldBasedFrameDecoder {
@@ -17,13 +19,12 @@ public class RpcResponseMessageDecoder extends LengthFieldBasedFrameDecoder {
     public RpcResponseMessageDecoder() {
         super(
                 MessageConstant.MAX_FRAME_LENGTH,
-                MessageConstant.MAGIC.length + MessageConstant.VERSION_LENGTH, // length field offset
-                MessageConstant.FULL_FIELD_LENGTH, // length field length
-                0, // lengthAdjustment
-                0  // initialBytesToStrip
+                MessageConstant.MAGIC.length + MessageConstant.VERSION_LENGTH + MessageConstant.HEADER_FIELD_LENGTH, // 7
+                MessageConstant.FULL_FIELD_LENGTH, // 4
+                -(MessageConstant.MAGIC.length + MessageConstant.VERSION_LENGTH + MessageConstant.HEADER_FIELD_LENGTH + MessageConstant.FULL_FIELD_LENGTH), // -11
+                0
         );
     }
-
     @Override
     protected Object decode(ChannelHandlerContext ctx, ByteBuf in) throws Exception {
         ByteBuf frame = (ByteBuf) super.decode(ctx, in);
@@ -61,19 +62,27 @@ public class RpcResponseMessageDecoder extends LengthFieldBasedFrameDecoder {
         if (bodyLength > 0) {
             byte[] body = new byte[bodyLength];
             frame.readBytes(body);
-            try (ObjectInputStream ois = new ObjectInputStream(new ByteArrayInputStream(body))) {
-                Object payload = ois.readObject();
-                response.setResponseLoad(payload);
-            } catch (ClassNotFoundException | IOException e) {
-                log.error("Deserialize RpcResponse failure, responseId = {}", responseId, e);
-                throw new RuntimeException(e);
+
+            //先解压缩
+            Compressor compressor = compressorFactory.getCompressorByCode(response.getCompressType()).getCompressor();
+            body = compressor.deCompress(body);
+
+            if (log.isDebugEnabled()){
+                log.info("Consumer 压缩response成功 内容为"+ Arrays.toString(body));
+            }
+
+            //反序列化
+            Serializer serializer = serializerFactory.getSerialise(response.getSerialiseType()).getSerializer();
+
+            Object deserializeBody = serializer.deserialize(body, Object.class);
+
+            response.setResponseLoad(deserializeBody);
+
+            if (log.isDebugEnabled()){
+                log.info("Consumer 反序列化response成功 内容为"+ deserializeBody);
             }
         }
-
-        if (log.isDebugEnabled()) {
-            log.debug("Decode RpcResponse success, responseId = {}", responseId);
-        }
-
+        log.debug("解码成功, ResponseID = {}", responseId);
         return response;
     }
 }

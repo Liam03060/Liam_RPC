@@ -3,7 +3,6 @@ package com.Liam.discovery;
 import com.Liam.ServiceConfig;
 
 import java.net.InetSocketAddress;
-
 /**
  * @author: Liam
  * @date: 2026-02-04 12:31
