@@ -14,6 +14,8 @@ import org.apache.zookeeper.ZooKeeper;
 import java.net.InetSocketAddress;
 import java.util.List;
 
+import static com.Liam.rpcBootstrap.PORT;
+
 /**
  * @author: Liam
  * @date: 2026-02-04 12:36
@@ -22,8 +24,9 @@ import java.util.List;
 
 @Slf4j
 public class ZookeeperRegistry extends abstractRegistry {
+    //寻找合适的服务列表
     @Override
-    public InetSocketAddress lookup(String serviceName) {
+    public List<InetSocketAddress> lookup(String serviceName) {
         //找到服务对应的节点
         String serviceNode = Constant.BASE_PROVIDE_PATH + "/"+ serviceName;
 
@@ -39,8 +42,7 @@ public class ZookeeperRegistry extends abstractRegistry {
         if (inetSocketAddresses.isEmpty()){
             throw new DiscoveryException("There is no proper service in registry.");
         }
-
-        return inetSocketAddresses.get(0);
+        return inetSocketAddresses;
     }
 
     private ZooKeeper zooKeeper = zookeeperUtil.createZookeeper();
@@ -65,7 +67,8 @@ public class ZookeeperRegistry extends abstractRegistry {
         }
         //创建本机临时节点 port
         //获取ip的方法 局域网ip 不是127.0.0.1
-        String node = parentNode + "/" + NetUtils.getIp()+":"+ 8088;
+        //todo 端口无法修改
+        String node = parentNode + "/" + NetUtils.getIp()+":"+ PORT;
         if (!zookeeperUtil.exists(node, null, zooKeeper)){
             ZookeeperNode zookeeperNode = new ZookeeperNode(node, null);
             zookeeperUtil.createZookeeperNode(zooKeeper, null,zookeeperNode, CreateMode.EPHEMERAL);

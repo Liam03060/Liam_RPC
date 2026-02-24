@@ -37,7 +37,7 @@ public class ReferenceConfig<T>{
         ClassLoader classLoader = Thread.currentThread().getContextClassLoader();
         Class<T>[] classes = new Class[]{interfaceRef};
 
-        InvocationHandler invocationHandler = new consumerInvocationHandler(registry,interfaceRef);
+        InvocationHandler invocationHandler = new consumerInvocationHandler(registry, interfaceRef);
 
         // 1. classLoader 加载代理类 2. 接口数组 代理实现哪些接口 invocationHandler 方法拦截逻辑
         Object helloProxy = Proxy.newProxyInstance(classLoader, classes, invocationHandler);
@@ -46,6 +46,7 @@ public class ReferenceConfig<T>{
 
         return (T) helloProxy;
     }
+
     public Class<T> getInterface() {
         return interfaceRef;
     }

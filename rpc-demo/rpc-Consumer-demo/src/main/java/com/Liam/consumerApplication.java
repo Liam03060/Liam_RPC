@@ -23,7 +23,9 @@ public class consumerApplication {
 
         helloRpc helloRpc = reference.get();
 
-        String sayHi = helloRpc.sayHi("hi");
-        log.info("sayHi -->{}", sayHi);
+        for (int i = 0; i < 10; i++) {
+            String sayHi = helloRpc.sayHi("hi");
+            log.info("sayHi -->{}", sayHi);
+        }
     }
 }

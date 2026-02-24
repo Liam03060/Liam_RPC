@@ -3,6 +3,7 @@ package com.Liam.discovery;
 import com.Liam.ServiceConfig;
 
 import java.net.InetSocketAddress;
+import java.util.List;
 
 /**
  * @author: Liam
@@ -17,7 +18,7 @@ public class abstractRegistry implements Registry {
     }
 
     @Override
-    public InetSocketAddress lookup(String name) {
+    public List<InetSocketAddress> lookup(String name) {
         return null;
     }
 }

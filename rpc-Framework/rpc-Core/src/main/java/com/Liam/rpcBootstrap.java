@@ -14,6 +14,10 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 
 import com.Liam.channelHandler.handler.RpcRequestMessageDecoder;
+import com.Liam.loadBalancer.Impl.consistentHashBalancer;
+import com.Liam.loadBalancer.Impl.roundRobin;
+import com.Liam.loadBalancer.LoadBalancer;
+import com.Liam.transport.message.RpcRequest;
 import io.netty.bootstrap.ServerBootstrap;
 import io.netty.channel.*;
 import io.netty.channel.nio.NioEventLoopGroup;
@@ -24,15 +28,19 @@ import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 public class rpcBootstrap {
+    public static final int PORT = 8089;
+
     //服务提供方相关api
     //单例，希望每个应用程序只有一个实例
     //this 是当前实例
     private static final rpcBootstrap rpcBootstrap = new rpcBootstrap();
+    public static LoadBalancer LOAD_BALANCER;
+
+    public static final ThreadLocal<RpcRequest> REQUEST_THREAD_LOCAL = new ThreadLocal<>();
 
     //basic configs
     private String applicationName = "default";
     private ProtocolConfig protocolConfig;
-    private int port = 8088;
     private Registry registry = new ZookeeperRegistry();
 
     public static final IdGenerator idGenerator = new IdGenerator(1, 1);
@@ -121,9 +129,9 @@ public class rpcBootstrap {
                     });
 
             //bind a port
-            ChannelFuture future = serverBootstrap.bind(port).sync();
+            ChannelFuture future = serverBootstrap.bind(PORT).sync();
 
-            System.out.println("Netty server started on port " + port);
+            System.out.println("Netty server started on port " + PORT);
 
             future.channel().closeFuture().sync();
 
@@ -156,7 +164,11 @@ public class rpcBootstrap {
     //配置reference 调用get方法时 方便生成代理对象
     public rpcBootstrap reference(ReferenceConfig<?> reference) {
         reference.setRegistry(registry);
+        rpcBootstrap.LOAD_BALANCER = new consistentHashBalancer();
         return this;
     }
 
+    public Registry getRegistry() {
+        return registry;
+    }
 }
