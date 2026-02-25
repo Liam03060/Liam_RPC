@@ -10,12 +10,13 @@ import java.net.InetSocketAddress;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.TreeMap;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 
 import com.Liam.channelHandler.handler.RpcRequestMessageDecoder;
+import com.Liam.heartbeatDetect.heartbeatDetector;
 import com.Liam.loadBalancer.Impl.consistentHashBalancer;
-import com.Liam.loadBalancer.Impl.roundRobin;
 import com.Liam.loadBalancer.LoadBalancer;
 import com.Liam.transport.message.RpcRequest;
 import io.netty.bootstrap.ServerBootstrap;
@@ -53,11 +54,15 @@ public class rpcBootstrap {
     // InetSocketAddress encapsulate the IP port and address
     public static final Map<InetSocketAddress, Channel> CHANNEL_CACHE = new HashMap<>();
 
+    //响应时长cache
+    public static final TreeMap<Long, Channel> ANSWER_TIME_CHANNEL_CACHE = new TreeMap<>();
+
     //维护已经发布且暴漏的服务列表 key -> interface 权限命名 value -> serviceConfig
     public final static Map<String, ServiceConfig<?>> SERVICE_LIST = new HashMap<>();
 
     //定义全局被挂起的completableFuture
     public static Map<Long, CompletableFuture<Object>> PENDING_REQUEST = new ConcurrentHashMap<>(128);
+
 
     private rpcBootstrap(){}
 
@@ -87,12 +92,11 @@ public class rpcBootstrap {
     //将接口实现注册到服务中心
     public rpcBootstrap publish(ServiceConfig<?> service) {
         registry.register(service);
-        // put the exposed services in service list
+        //把服务暴漏到SERVICE_LIST上
         SERVICE_LIST.put(service.getInterface().getName(), service);
         //1. 服务调用方 通过接口 方法名 具体方法参数 列表发起调用 提供方怎么知道使用哪一个实现
-        //new springBean factory.getclass() 自己维护映射关系
+        //new springBean factory.getClass() 自己维护映射关系
         log.info("服务[{}] 已经发布：", service.getInterface());
-
         return this;
     }
 
@@ -154,7 +158,7 @@ public class rpcBootstrap {
     public rpcBootstrap compress(String compressType){
         COMPRESS_TYPE = compressType;
         if (log.isDebugEnabled()){
-            log.debug("配置了压缩方式为："+compressType);
+            log.debug("配置了压缩方式为："+ compressType);
         }
         return rpcBootstrap;
     }

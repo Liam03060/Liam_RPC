@@ -1,6 +1,7 @@
 package com.Liam;
 
 import com.Liam.discovery.RegistryConfig;
+import com.Liam.heartbeatDetect.heartbeatDetector;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
@@ -23,9 +24,16 @@ public class consumerApplication {
 
         helloRpc helloRpc = reference.get();
 
-        for (int i = 0; i < 10; i++) {
+       /* String sayHi = helloRpc.sayHi("hi");
+        log.info("sayHi -->{}", sayHi);*/
+
+        /*for (int i = 0; i < 10; i++) {
             String sayHi = helloRpc.sayHi("hi");
             log.info("sayHi -->{}", sayHi);
-        }
+        }*/
+
+       System.out.println("开始心跳检测");
+       heartbeatDetector.heartbeatDetector(helloRpc.class.getName());
+
     }
 }

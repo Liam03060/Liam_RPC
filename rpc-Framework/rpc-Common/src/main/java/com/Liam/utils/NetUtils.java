@@ -12,7 +12,7 @@ import java.util.Enumeration;
 /**
  * @author: Liam
  * @date: 2026-02-04 11:09
- * @desc:
+ * @desc: 根据本机ip地址创建节点前缀ip
  */
 @Slf4j
 public class NetUtils {

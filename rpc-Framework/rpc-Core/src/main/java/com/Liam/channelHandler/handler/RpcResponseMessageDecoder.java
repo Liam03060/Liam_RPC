@@ -12,6 +12,7 @@ import io.netty.handler.codec.LengthFieldBasedFrameDecoder;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.Arrays;
+import java.util.Date;
 
 @Slf4j
 public class RpcResponseMessageDecoder extends LengthFieldBasedFrameDecoder {
@@ -25,6 +26,7 @@ public class RpcResponseMessageDecoder extends LengthFieldBasedFrameDecoder {
                 0
         );
     }
+
     @Override
     protected Object decode(ChannelHandlerContext ctx, ByteBuf in) throws Exception {
         ByteBuf frame = (ByteBuf) super.decode(ctx, in);
@@ -51,12 +53,14 @@ public class RpcResponseMessageDecoder extends LengthFieldBasedFrameDecoder {
         byte serialiseType = frame.readByte();
         byte compressType = frame.readByte();
         long responseId = frame.readLong();
+        long timeStamp = frame.readLong();
 
         RpcResponse response = new RpcResponse();
         response.setResponseCode(responseCode);
         response.setSerialiseType(serialiseType);
         response.setCompressType(compressType);
         response.setResponseId(responseId);
+        response.setTimeStamp(timeStamp);
 
         int bodyLength = fullLength - headerLen;
         if (bodyLength > 0) {
@@ -67,19 +71,19 @@ public class RpcResponseMessageDecoder extends LengthFieldBasedFrameDecoder {
             Compressor compressor = compressorFactory.getCompressorByCode(response.getCompressType()).getCompressor();
             body = compressor.deCompress(body);
 
-            if (log.isDebugEnabled()){
-                log.info("Consumer 压缩response成功 内容为"+ Arrays.toString(body));
+            if (log.isDebugEnabled()) {
+                log.info("Consumer 压缩response成功 内容为" + Arrays.toString(body));
             }
 
             //反序列化
-            Serializer serializer = serializerFactory.getSerialise(response.getSerialiseType()).getSerializer();
+            Serializer serializer = serializerFactory.getSerialiseByCode(response.getSerialiseType()).getSerializer();
 
             Object deserializeBody = serializer.deserialize(body, Object.class);
 
             response.setResponseLoad(deserializeBody);
 
-            if (log.isDebugEnabled()){
-                log.info("Consumer 反序列化response成功 内容为"+ deserializeBody);
+            if (log.isDebugEnabled()) {
+                log.info("Consumer 反序列化response成功 内容为" + deserializeBody);
             }
         }
         log.debug("解码成功, ResponseID = {}", responseId);

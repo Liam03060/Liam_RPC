@@ -59,15 +59,18 @@ public class ZookeeperRegistry extends abstractRegistry {
     @Override
     public void register(ServiceConfig<?> service) {
         //服务名称节点
+        //"/rpc-metaData/providers/com.Liam.helloRpc"
         String parentNode = Constant.BASE_PROVIDE_PATH +"/"+ service.getInterface().getName();
-        //持久节点
+
+        //如果父节点为空则创建持久节点
         if (!zookeeperUtil.exists(parentNode, null, zooKeeper)){
             ZookeeperNode zookeeperNode = new ZookeeperNode(parentNode, null);
-            zookeeperUtil.createZookeeperNode(zooKeeper, null,zookeeperNode, CreateMode.PERSISTENT);
+            zookeeperUtil.createZookeeperNode(zooKeeper, null, zookeeperNode, CreateMode.PERSISTENT);
         }
         //创建本机临时节点 port
         //获取ip的方法 局域网ip 不是127.0.0.1
         //todo 端口无法修改
+        //判断子节点是否为空 如果为空则创建一个临时节点
         String node = parentNode + "/" + NetUtils.getIp()+":"+ PORT;
         if (!zookeeperUtil.exists(node, null, zooKeeper)){
             ZookeeperNode zookeeperNode = new ZookeeperNode(node, null);

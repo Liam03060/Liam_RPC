@@ -11,12 +11,11 @@ public enum requestType {
     HEART_BEAT((byte)2, "heartbeat request");
 
     private byte id;
-
     private String type;
 
     requestType(byte id, String type){
-        id = this.id;
-        type = this.type;
+        this.id = id;
+        this.type = type;
     }
 
     public byte getId() {

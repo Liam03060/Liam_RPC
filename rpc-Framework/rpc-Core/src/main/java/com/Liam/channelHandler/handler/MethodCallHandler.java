@@ -3,6 +3,7 @@ package com.Liam.channelHandler.handler;
 import com.Liam.ServiceConfig;
 import com.Liam.rpcBootstrap;
 import com.Liam.rpcEnum.RpcResponseCode;
+import com.Liam.rpcEnum.requestType;
 import com.Liam.transport.message.RequestPayload;
 import com.Liam.transport.message.RpcRequest;
 import com.Liam.transport.message.RpcResponse;
@@ -26,17 +27,17 @@ public class MethodCallHandler extends SimpleChannelInboundHandler<RpcRequest> {
         //获得 rpcRequest
         RequestPayload requestPayload = rpcRequest.getRequestPayload();
 
-        log.info("已经获取到 requestPayload", requestPayload);
+        log.info("ANSWER_TIME_CHANNEL_CACHE", requestPayload);
 
         System.out.println("已经获取到 requestPayload" + requestPayload);
 
-        callTargetMethod(requestPayload);
-
-        //根据负载内容进行方法调用
-        Object result = callTargetMethod(requestPayload);
-
-        if (log.isDebugEnabled()){
-            log.debug("请求[{}]已经在服务端完成方法调用", rpcRequest.getRequestId());
+        Object result = null;
+        if (!(rpcRequest.getRequestType() == requestType.HEART_BEAT.getId())){
+            //根据负载内容进行方法调用
+            result = callTargetMethod(requestPayload);
+            if (log.isDebugEnabled()){
+                log.debug("请求[{}]已经在服务端完成方法调用", rpcRequest.getRequestId());
+            }
         }
 
         //封装响应

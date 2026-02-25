@@ -17,6 +17,7 @@ public class RegistryConfig {
     //使用简单工厂完成
     public Registry getRegistry() {
         String registryType = getRegistryType(connectString,true).toLowerCase();
+
         if (registryType.equals("zookeeper")){
             String host = getRegistryType(connectString, false);
             return new ZookeeperRegistry(host, Constant.DEF_TIME);
@@ -27,13 +28,12 @@ public class RegistryConfig {
     private String getRegistryType(String connectString, boolean ifType){
         String[] typeHost = connectString.split("://");
         if (typeHost.length != 2) {
-            throw new RuntimeException("It's a nonlegal url.");
+            throw new RuntimeException("注册中心url不合法");
         }
         if (ifType){
             return typeHost[0];
         }else {
             return typeHost[1];
         }
-
     }
 }

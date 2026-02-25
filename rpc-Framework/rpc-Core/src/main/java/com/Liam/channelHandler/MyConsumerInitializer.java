@@ -14,7 +14,7 @@ import io.netty.handler.logging.LoggingHandler;
 public class MyConsumerInitializer extends ChannelInitializer<SocketChannel> {
 
     @Override
-    protected void initChannel(SocketChannel socketChannel) throws Exception {
+    protected void initChannel(SocketChannel socketChannel) {
         socketChannel.pipeline()
                 //netty日志处理器
                 .addLast(new LoggingHandler(LogLevel.DEBUG))

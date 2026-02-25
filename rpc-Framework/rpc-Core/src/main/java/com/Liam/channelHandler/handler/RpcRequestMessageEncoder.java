@@ -13,6 +13,7 @@ import com.Liam.transport.message.MessageConstant;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.Arrays;
+import java.util.Date;
 
 /**
  * @author: Liam
@@ -23,7 +24,6 @@ import java.util.Arrays;
 public class RpcRequestMessageEncoder extends MessageToByteEncoder<RpcRequest> {
     @Override
     protected void encode(ChannelHandlerContext ctx, RpcRequest rpcRequest, ByteBuf byteBuf) throws Exception {
-        //byte[] body = getBodyBytes(rpcRequest.getRequestPayload());
 
         // 1. 写 MAGIC
         byteBuf.writeBytes(MessageConstant.MAGIC); // 4
@@ -39,23 +39,26 @@ public class RpcRequestMessageEncoder extends MessageToByteEncoder<RpcRequest> {
         byteBuf.writeByte(rpcRequest.getSerialiseType());
         byteBuf.writeByte(rpcRequest.getCompressType());
         byteBuf.writeLong(rpcRequest.getRequestId());
+        byteBuf.writeLong(new Date().getTime());
 
         //根据配置序列化方式进行序列化
-        Serializer serialise = serializerFactory.getSerialise(rpcRequest.getSerialiseType()).getSerializer();
+        Serializer serialise = serializerFactory.getSerialiseByCode(rpcRequest.getSerialiseType()).getSerializer();
 
         //序列化结束
         byte[] body = serialise.serialize(rpcRequest.getRequestPayload());
 
         if (log.isDebugEnabled()){
-            log.debug("consumer 序列化成功 结果为：" + Arrays.toString(body));
+            log.debug("consumer 序列化成功，结果为：" + Arrays.toString(body));
         }
 
-        //根据配置的压缩方式进行压缩
-        Compressor compressor = compressorFactory.getCompressorByCode(rpcRequest.getCompressType()).getCompressor();
-        body = compressor.compress(body);
+        if (body != null && body.length != 0){
+            //根据配置的压缩方式进行压缩
+            Compressor compressor = compressorFactory.getCompressorByCode(rpcRequest.getCompressType()).getCompressor();
+            body = compressor.compress(body);
 
-        if (log.isDebugEnabled()){
-            log.debug("consumer 压缩成功 结果为：" + Arrays.toString(body));
+            if (log.isDebugEnabled()){
+                log.debug("consumer 压缩成功，结果为：" + Arrays.toString(body));
+            }
         }
 
         // 4. 写 body

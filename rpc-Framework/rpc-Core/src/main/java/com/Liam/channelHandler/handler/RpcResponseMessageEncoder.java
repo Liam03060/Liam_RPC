@@ -12,6 +12,7 @@ import io.netty.handler.codec.MessageToByteEncoder;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.Arrays;
+import java.util.Date;
 
 @Slf4j
 public class RpcResponseMessageEncoder extends MessageToByteEncoder<RpcResponse> {
@@ -32,25 +33,28 @@ public class RpcResponseMessageEncoder extends MessageToByteEncoder<RpcResponse>
         byteBuf.writeByte(rpcResponse.getSerialiseType());// 1
         byteBuf.writeByte(rpcResponse.getCompressType()); // 1
         byteBuf.writeLong(rpcResponse.getResponseId());   // 8
+        byteBuf.writeLong(new Date().getTime());          //8
 
-        //对响应做序列化
-        Serializer serializer = serializerFactory
-                .getSerialise(rpcResponse.getSerialiseType()).getSerializer();
+        byte[] body = null;
+        if (rpcResponse.getResponseLoad() != null){
+            //对响应做序列化
+            Serializer serializer = serializerFactory
+                    .getSerialiseByCode(rpcResponse.getSerialiseType()).getSerializer();
 
-        byte[] body = serializer.serialize(rpcResponse.getResponseLoad());
+            body = serializer.serialize(rpcResponse.getResponseLoad());
 
-        if (log.isDebugEnabled()){
-            log.debug("provide response 序列化成功 内容为："+ Arrays.toString(body));
+            if (log.isDebugEnabled()){
+                log.debug("provider response 序列化成功 内容为："+ Arrays.toString(body));
+            }
+
+            //对响应做压缩
+            Compressor compressor = compressorFactory.getCompressorByCode(rpcResponse.getCompressType()).getCompressor();
+            body = compressor.compress(body);
+
+            if (log.isDebugEnabled()){
+                log.debug("provider response 压缩成功 内容为："+ Arrays.toString(body));
+            }
         }
-
-        //对响应做压缩
-        Compressor compressor = compressorFactory.getCompressorByCode(rpcResponse.getCompressType()).getCompressor();
-        body = compressor.compress(body);
-
-        if (log.isDebugEnabled()){
-            log.debug("provide response 压缩成功 内容为："+ Arrays.toString(body));
-        }
-
 
         // 写 body
         if (body != null && body.length > 0) {

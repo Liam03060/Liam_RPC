@@ -21,7 +21,7 @@ import java.util.Arrays;
  */
 @Slf4j
 public class RpcRequestMessageDecoder extends LengthFieldBasedFrameDecoder {
-
+// | 魔术值 | 版本 | 头长度 | 总长度 | 请求类型 | 序列化 | 压缩 | 请求ID | Payload |
     public RpcRequestMessageDecoder() {
         super(
                 MessageConstant.MAX_FRAME_LENGTH,
@@ -44,6 +44,7 @@ public class RpcRequestMessageDecoder extends LengthFieldBasedFrameDecoder {
     }
 
     private RpcRequest decodeFrame(ByteBuf byteBuf) {
+        //判断魔术值是否匹配 确认这是“我们的协议”
         byte[] magic = new byte[MessageConstant.MAGIC.length];
         byteBuf.readBytes(magic);
         for (int i = 0; i < magic.length; i++) {
@@ -52,6 +53,7 @@ public class RpcRequestMessageDecoder extends LengthFieldBasedFrameDecoder {
             }
         }
 
+        //判断版本是否匹配
         byte version = byteBuf.readByte();
         if (version > MessageConstant.VERSION) {
             throw new RuntimeException("Unsupported version: " + version);
@@ -64,32 +66,36 @@ public class RpcRequestMessageDecoder extends LengthFieldBasedFrameDecoder {
         byte serialiseType = byteBuf.readByte();
         byte compressType = byteBuf.readByte();
         long requestId = byteBuf.readLong();
+        long timeStamp = byteBuf.readLong();
 
         RpcRequest rpcRequest = new RpcRequest();
         rpcRequest.setRequestType(requestTypeId);
         rpcRequest.setSerialiseType(serialiseType);
         rpcRequest.setCompressType(compressType);
         rpcRequest.setRequestId(requestId);
+        rpcRequest.setTimeStamp(timeStamp);
 
+        //接收 → 解压 → 反序列化
         int payloadLength = fullLength - headLength;
+        //查看是否有内容
         if (payloadLength > 0) {
             byte[] payloadBytes = new byte[payloadLength];
             byteBuf.readBytes(payloadBytes);
 
-            //先解压缩
+            //先解压缩，工厂设计模式 一个线程安全的压缩器注册工厂，根据名称或编号返回对应实现
             Compressor compressor = compressorFactory.getCompressorByCode(compressType).getCompressor();
             payloadBytes = compressor.deCompress(payloadBytes);
 
             if (log.isDebugEnabled()){
-                log.debug("Provider 解压缩成功 结果为：" + Arrays.toString(payloadBytes));
+                log.debug("Provider 解压缩成功，结果为：" + Arrays.toString(payloadBytes));
             }
 
             //反序列化
-            Serializer serializer = serializerFactory.getSerialise(serialiseType).getSerializer();
+            Serializer serializer = serializerFactory.getSerialiseByCode(serialiseType).getSerializer();
             RequestPayload deserialize = serializer.deserialize(payloadBytes, RequestPayload.class);
 
             if (log.isDebugEnabled()){
-                log.debug("Provider 反序列化成功 结果为：" + deserialize);
+                log.debug("Provider 反序列化成功，结果为：" + deserialize);
             }
             rpcRequest.setRequestPayload(deserialize);
         }

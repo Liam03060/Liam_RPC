@@ -7,9 +7,6 @@ import org.apache.zookeeper.*;
 import java.io.IOException;
 import java.util.List;
 import java.util.concurrent.CountDownLatch;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
 
 /**
  * @author: Liam
@@ -20,7 +17,7 @@ import org.slf4j.LoggerFactory;
 public class zookeeperUtil {
 
     /**
-     * 推荐使用：默认配置
+     * 推荐使用：默认配置: 连接地址 和 超时时间
      */
     public static ZooKeeper createZookeeper() {
         return createZookeeper(
@@ -33,18 +30,19 @@ public class zookeeperUtil {
      * 真正创建 ZooKeeper 的方法
      */
     public static ZooKeeper createZookeeper(String connectString, int timeout) {
+        //等待 ZooKeeper 连接成功, 因为 ZooKeeper 构造函数是 异步连接
         CountDownLatch connectedLatch = new CountDownLatch(1);
         try {
             ZooKeeper zooKeeper = new ZooKeeper(connectString, timeout, event -> {
+                // 当连接状态变为 SyncConnected时
                 if (event.getState() == Watcher.Event.KeeperState.SyncConnected) {
                     log.info("ZooKeeper connected successfully");
+                    // 调用 connectedLatch.countDown() 通知主线程连接完成
                     connectedLatch.countDown();
                 }
             });
-
             connectedLatch.await();
             return zooKeeper;
-
         } catch (IOException | InterruptedException e) {
             log.error("Failed to create ZooKeeper", e);
             throw new ZookeeperException();
@@ -62,6 +60,7 @@ public class zookeeperUtil {
 
         try {
             if (zooKeeper.exists(node.getNodePath(), watcher) == null) {
+                //如果节点不存在则创建一个节点
                 String result = zooKeeper.create(
                         node.getNodePath(),
                         node.getData(),
@@ -88,7 +87,7 @@ public class zookeeperUtil {
         }
     }
 
-    //judge a nodePath exist or not
+    //判断一个节点是否存在
     public static boolean exists(String nodePath, Watcher watcher, ZooKeeper zooKeeper){
         try {
             return zooKeeper.exists(nodePath, watcher) != null;
@@ -98,6 +97,7 @@ public class zookeeperUtil {
         }
     }
 
+    //返回节点下所有子节点名称
     public static List<String> getChildren(ZooKeeper zooKeeper, String serviceNode, Watcher watcher) {
         try {
            return zooKeeper.getChildren(serviceNode, watcher);

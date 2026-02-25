@@ -34,7 +34,6 @@ public abstract class abstractLoadBalancer implements LoadBalancer{
         }
         //获取可用节点
         return selector.getNext();
-
     }
 
     //由子类进行拓展

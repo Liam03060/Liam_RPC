@@ -20,7 +20,7 @@ public class MySimpleChannelInboundHandler extends SimpleChannelInboundHandler<R
         //服务提供方给予的结果
         Object responseLoad = rpcResponse.getResponseLoad();
         //从全局的挂起请求中寻找与之匹配待处理的completableFuture
-        CompletableFuture<Object> completableFuture = rpcBootstrap.PENDING_REQUEST.get(1L);
+        CompletableFuture<Object> completableFuture = rpcBootstrap.PENDING_REQUEST.get(rpcResponse.getResponseId());
 
         completableFuture.complete(responseLoad);
 

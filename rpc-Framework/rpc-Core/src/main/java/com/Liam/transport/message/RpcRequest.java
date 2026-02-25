@@ -24,6 +24,8 @@ public class RpcRequest {
 
     private byte serialiseType;
 
+    private Long timeStamp;
+
     private RequestPayload requestPayload;
 
 
